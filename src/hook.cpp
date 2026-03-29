@@ -494,6 +494,23 @@ namespace hooks
 
 			switch (event->newState.get()) {
 			case RE::ACTOR_COMBAT_STATE::kCombat:
+			    if(a_actor->IsHostileToActor(RE::PlayerCharacter::GetSingleton())){
+
+					const auto companions = OnMeleeHitHook::GetSingleton()->GetPlayerFollowers();
+
+					for (auto &inv_c: companions)
+					{
+						if(!inv_c->IsInCombat()){
+							inv_c->RequestDetectionLevel(a_actor, RE::DETECTION_PRIORITY::kCritical);
+
+							if (auto combatCtrl = inv_c->GetActorRuntimeData().combatController; combatCtrl)
+							{
+								combatCtrl->targetHandle = a_actor;
+							}
+						}
+					}
+
+				}
 
 				break;
 
@@ -940,7 +957,7 @@ namespace hooks
 		auto* eventSourceHolder = RE::ScriptEventSourceHolder::GetSingleton();
 		// eventSourceHolder->AddEventSink<RE::TESSwitchRaceCompleteEvent>(eventSink);
 		//eventSourceHolder->AddEventSink<RE::TESEquipEvent>(eventSink);
-		//eventSourceHolder->AddEventSink<RE::TESCombatEvent>(eventSink);
+		eventSourceHolder->AddEventSink<RE::TESCombatEvent>(eventSink);
 		//eventSourceHolder->AddEventSink<RE::TESActorLocationChangeEvent>(eventSink);
 		//eventSourceHolder->AddEventSink<RE::TESSpellCastEvent>(eventSink);
 		//eventSourceHolder->AddEventSink<RE::TESDeathEvent>(eventSink);

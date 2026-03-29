@@ -6,7 +6,7 @@ void MessageHandler(SKSE::MessagingInterface::Message *a_msg)
 	{
 	case SKSE::MessagingInterface::kDataLoaded:
 		// hooks::animEventHandler::Register(false, true);
-		// hooks::OnMeleeHitHook::install();
+		hooks::OnMeleeHitHook::install();
 		// hooks::InputEventHandler::SinkEventHandlers();
 		//hooks::install_postload();
 
@@ -26,12 +26,12 @@ void MessageHandler(SKSE::MessagingInterface::Message *a_msg)
 
 void Init()
 {
-	hooks::OnMeleeHitHook::install_pluginListener();
+	// hooks::OnMeleeHitHook::install_pluginListener();
 	auto messaging = SKSE::GetMessagingInterface();
 	messaging->RegisterListener("SKSE", MessageHandler);
 }
 
 void Load(){
-	hooks::OnMeleeHitHook::install_protected();
+	// hooks::OnMeleeHitHook::install_protected();
 	// hooks::DrinkPotionHook::Install();
 }
