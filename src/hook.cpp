@@ -1188,38 +1188,26 @@ namespace hooks
 
 	void OnMeleeHitHook::Update(RE::Actor* a_actor, [[maybe_unused]] float a_delta)
 	{
-		if (a_actor->GetActorRuntimeData().currentProcess && a_actor->GetActorRuntimeData().currentProcess->InHighProcess() && a_actor->Is3DLoaded() && a_actor->IsInCombat()){
+		if (a_actor->GetActorRuntimeData().currentProcess && a_actor->GetActorRuntimeData().currentProcess->InHighProcess() && a_actor->Is3DLoaded()){
 
-			// if (Actor_GetCombatState(a_actor) == RE::ACTOR_COMBAT_STATE::kCombat && !GetBoolVariable(a_actor, "bPCEF_IsUpdating"))
-			// {
-			// 	if (!(a_actor->IsAttacking() || IsCasting(a_actor)) && (!IsMoving(a_actor) || isInactive(a_actor)))
-			// 	{
-			// 		if (!a_actor->GetActorRuntimeData().currentCombatTarget || isInactive(a_actor))
-			// 		{
-			// 			a_actor->SetGraphVariableBool("bPCEF_IsUpdating", true);
-			// 			GetSingleton()->RegisterforUpdate(a_actor, std::make_tuple(nullptr, std::chrono::steady_clock::now(), 3000ms, "EvaluateAI_NoTarget_Update"));
-			// 		}
-			// 	}
-			// 	else if (IsCasting(a_actor) && !IsMoving(a_actor) && !a_actor->GetActorRuntimeData().currentCombatTarget)
-			// 	{
-			// 		a_actor->SetGraphVariableBool("bPCEF_IsUpdating", true);
-			// 		GetSingleton()->RegisterforUpdate(a_actor, std::make_tuple(nullptr, std::chrono::steady_clock::now(), 3000ms, "EvaluateAI_NoTarget_Update"));
-			// 	}
-			// 	else if (!a_actor->GetActorRuntimeData().currentCombatTarget)
-			// 	{
-			// 		a_actor->SetGraphVariableBool("bPCEF_IsUpdating", true);
-			// 		GetSingleton()->RegisterforUpdate(a_actor, std::make_tuple(nullptr, std::chrono::steady_clock::now(), 3000ms, "EvaluateAI_NoTarget_Update"));
-			// 	}
-			// 	else if (a_actor->GetActorRuntimeData().currentCombatTarget && a_actor->GetActorRuntimeData().currentCombatTarget.get() && a_actor->GetActorRuntimeData().currentCombatTarget.get().get() && a_actor->GetActorRuntimeData().currentCombatTarget.get().get()->IsDead())
-			// 	{
-			// 		a_actor->SetGraphVariableBool("bPCEF_IsUpdating", true);
-			// 		GetSingleton()->RegisterforUpdate(a_actor, std::make_tuple(nullptr, std::chrono::steady_clock::now(), 3000ms, "EvaluateAI_NoTarget_Update"));
-			// 	}
-			// }
-			// if (GetBoolVariable(a_actor, "bPCEF_IsUpdating"))
-			// {
-			// 	GetSingleton()->Process_Updates(a_actor, std::chrono::steady_clock::now());
-			// }
+			if (a_actor->IsInCombat() && Actor_GetCombatState(a_actor) == RE::ACTOR_COMBAT_STATE::kCombat)
+			{
+				if (a_actor->IsHostileToActor(RE::PlayerCharacter::GetSingleton()))
+				{
+
+					const auto companions = OnMeleeHitHook::GetSingleton()->GetPlayerFollowers();
+
+					for (auto &inv_c : companions)
+					{
+						if (inv_c && !inv_c->IsInCombat())
+						{
+
+							OnMeleeHitHook::Cast_Spell(a_actor, inv_c, "PBHT_AlertSpell", 1.0f);
+						}
+					}
+				}
+			}
+			
 		}
 	}
 
