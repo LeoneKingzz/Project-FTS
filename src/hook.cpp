@@ -502,7 +502,12 @@ namespace hooks
 					{
 						if(inv_c && !inv_c->IsInCombat()){
 							
-							inv_c->RequestDetectionLevel(a_actor, RE::DETECTION_PRIORITY::kCritical);
+							// inv_c->RequestDetectionLevel(a_actor, RE::DETECTION_PRIORITY::kCritical);
+
+							if (auto aiprocess = inv_c->GetActorRuntimeData().currentProcess; aiprocess)
+							{
+								aiprocess->SetActorsDetectionEvent(a_actor, a_actor->GetPosition(), 3000, inv_c);
+							}
 
 							if (auto combatCtrl = inv_c->GetActorRuntimeData().combatController; combatCtrl)
 							{
