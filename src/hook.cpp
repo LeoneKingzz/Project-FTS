@@ -500,7 +500,8 @@ namespace hooks
 
 					for (auto &inv_c: companions)
 					{
-						if(!inv_c->IsInCombat()){
+						if(inv_c && !inv_c->IsInCombat()){
+							
 							inv_c->RequestDetectionLevel(a_actor, RE::DETECTION_PRIORITY::kCritical);
 
 							if (auto combatCtrl = inv_c->GetActorRuntimeData().combatController; combatCtrl)
