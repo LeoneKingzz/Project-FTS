@@ -30,13 +30,16 @@ namespace hooks
 	using EventResult = RE::BSEventNotifyControl;
 
 	using tActor_IsMoving = bool (*)(RE::Actor* a_this);
-	//static REL::Relocation<tActor_IsMoving> IsMoving{ REL::VariantID(36928, 37953, 0x6116C0) };
+	static REL::Relocation<tActor_IsMoving> IsMoving{ REL::VariantID(36928, 37953, 0x6116C0) };
 
 	typedef float (*tActor_GetReach)(RE::Actor* a_this);
 	static REL::Relocation<tActor_GetReach> Actor_GetReach{ RELOCATION_ID(37588, 38538) };
 
 	using tExtra_Quest = bool (*)(RE::ExtraDataList *a_this);
 	static REL::Relocation<tExtra_Quest> HasQuestObjectAlias{RELOCATION_ID(11913, 12052)};
+
+	using tActor_GetCombatState = RE::ACTOR_COMBAT_STATE (*)(RE::Actor *a_this);
+	static REL::Relocation<tActor_GetCombatState> Actor_GetCombatState{REL::VariantID(37603, 38556, 0x62DD00)}; // 624E90, 64A520, 62DD00
 
 	union ConditionParam
 	{
@@ -194,8 +197,34 @@ namespace hooks
 		void register_allied_target(RE::Actor *a_actor, RE::TESObjectREFR *a_ally);
 		RE::TESObjectREFR *get_allied_target(RE::Actor *a_actor);
 		void clear_allied_targets(RE::Actor *a_actor, bool clear_all);
-		static void Mod_CombatInventory_Claws(RE::Actor *a_actor, RE::CombatController *a_controller);
-		static void Mod_CombatInventory_Claws_Reset(RE::Actor *a_actor, RE::CombatController *a_controller);
+		std::vector<RE::Actor *> GetPlayerFollowers()
+		{
+			std::vector<RE::Actor *> result;
+
+			if (const auto processLists = RE::ProcessLists::GetSingleton(); processLists)
+			{
+				for (auto &actorHandle : processLists->highActorHandles)
+				{
+					if (auto actor = actorHandle.get(); actor && actor->IsPlayerTeammate())
+					{
+						result.push_back(actor.get());
+					}
+				}
+			}
+
+			return result;
+		};
+		bool isInactive(RE::Actor *a_actor)
+		{
+			auto result = false;
+
+			if (auto combatcontrol = a_actor->GetActorRuntimeData().combatController; combatcontrol && combatcontrol->inactive)
+			{
+				result = true;
+			}
+
+			return result;
+		};
 		static bool getrace_IsWerebeast(RE::Actor *a_actor)
 		{
 			bool result = false;

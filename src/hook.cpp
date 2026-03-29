@@ -1173,123 +1173,40 @@ namespace hooks
 		}
 	}
 
-	void OnMeleeHitHook::Mod_CombatInventory_Claws(RE::Actor *a_actor, RE::CombatController *a_controller)
-	{
-
-		if (auto a_invent = a_controller->inventory; a_invent)
-		{
-			float score = 0;
-			bool modded = false;
-			int counter = 0;
-			float highest_score = 0;
-			RE::NiPointer<RE::CombatInventoryItem> highest_position = nullptr;
-			RE::NiPointer<RE::CombatInventoryItem> position = nullptr;
-			std::vector<RE::NiPointer<RE::CombatInventoryItem>> modded_store;
-
-			for (auto invent_item : *a_invent->inventoryItems)
-			{
-				if (invent_item && invent_item.get() && invent_item.get()->item && invent_item.get()->itemScore 
-				&& invent_item.get()->item->formID && invent_item.get()->item->formID == 0x1F4)
-				{
-					if (invent_item.get()->itemScore >= 500000)
-					{
-						if (!modded)
-						{
-							modded = true;
-						}
-						if (invent_item.get()->itemScore > highest_score)
-						{
-							highest_score = invent_item.get()->itemScore;
-							highest_position = invent_item;
-						}
-						counter++;
-						modded_store.push_back(invent_item);
-					}
-					else
-					{
-						if (invent_item.get()->itemScore > score)
-						{
-							score = invent_item.get()->itemScore;
-							position = invent_item;
-						}
-					}
-				}
-			}
-
-			if (modded)
-			{
-				if (counter > 1)
-				{
-					for (auto &a_modded_store : modded_store)
-					{
-						if (a_modded_store && a_modded_store.get() && highest_position && highest_position.get())
-						{
-							if (a_modded_store == highest_position)
-							{
-								continue;
-							}
-							else
-							{
-								a_modded_store.get()->itemScore -= 500000;
-							}
-						}
-					}
-				}
-				else
-				{
-					return;
-				}
-			}
-			else if (position && position.get() && score > 0)
-			{
-				if (!GetBoolVariable(a_actor, "bRBL_IsModdedClaws"))
-				{
-					a_actor->SetGraphVariableBool("bRBL_IsModdedClaws", true);
-				}
-				position.get()->itemScore += 500000;
-			}
-		}
-	}
-
-	void OnMeleeHitHook::Mod_CombatInventory_Claws_Reset(RE::Actor *a_actor, RE::CombatController *a_controller)
-	{
-
-		if (auto a_invent = a_controller->inventory; a_invent)
-		{
-			for (auto invent_item : *a_invent->inventoryItems)
-			{
-				if (invent_item && invent_item.get() && invent_item.get()->item && invent_item.get()->itemScore && invent_item.get()->item->formID 
-				&& invent_item.get()->item->formID == 0x1F4)
-				{
-					if (invent_item.get()->itemScore >= 500000)
-					{
-						invent_item.get()->itemScore -= 500000;
-					}
-				}
-			}
-			a_actor->SetGraphVariableBool("bRBL_IsModdedClaws", false);
-		}
-	}
-
 	void OnMeleeHitHook::Update(RE::Actor* a_actor, [[maybe_unused]] float a_delta)
 	{
 		if (a_actor->GetActorRuntimeData().currentProcess && a_actor->GetActorRuntimeData().currentProcess->InHighProcess() && a_actor->Is3DLoaded() && a_actor->IsInCombat()){
 
-			// GetSingleton()->Process_Updates(a_actor, std::chrono::steady_clock::now());
-
-			if (auto combatcontrol = a_actor->GetActorRuntimeData().combatController; combatcontrol)
-			{
-				if (getrace_IsWerebeast(a_actor))
-				{
-					Mod_CombatInventory_Claws(a_actor, combatcontrol);
-				}
-				else if (GetBoolVariable(a_actor, "bRBL_IsModdedClaws"))
-				{
-					Mod_CombatInventory_Claws_Reset(a_actor, combatcontrol);
-				}
-			}
-
-			// RE::TESActionData a_data;
+			// if (Actor_GetCombatState(a_actor) == RE::ACTOR_COMBAT_STATE::kCombat && !GetBoolVariable(a_actor, "bPCEF_IsUpdating"))
+			// {
+			// 	if (!(a_actor->IsAttacking() || IsCasting(a_actor)) && (!IsMoving(a_actor) || isInactive(a_actor)))
+			// 	{
+			// 		if (!a_actor->GetActorRuntimeData().currentCombatTarget || isInactive(a_actor))
+			// 		{
+			// 			a_actor->SetGraphVariableBool("bPCEF_IsUpdating", true);
+			// 			GetSingleton()->RegisterforUpdate(a_actor, std::make_tuple(nullptr, std::chrono::steady_clock::now(), 3000ms, "EvaluateAI_NoTarget_Update"));
+			// 		}
+			// 	}
+			// 	else if (IsCasting(a_actor) && !IsMoving(a_actor) && !a_actor->GetActorRuntimeData().currentCombatTarget)
+			// 	{
+			// 		a_actor->SetGraphVariableBool("bPCEF_IsUpdating", true);
+			// 		GetSingleton()->RegisterforUpdate(a_actor, std::make_tuple(nullptr, std::chrono::steady_clock::now(), 3000ms, "EvaluateAI_NoTarget_Update"));
+			// 	}
+			// 	else if (!a_actor->GetActorRuntimeData().currentCombatTarget)
+			// 	{
+			// 		a_actor->SetGraphVariableBool("bPCEF_IsUpdating", true);
+			// 		GetSingleton()->RegisterforUpdate(a_actor, std::make_tuple(nullptr, std::chrono::steady_clock::now(), 3000ms, "EvaluateAI_NoTarget_Update"));
+			// 	}
+			// 	else if (a_actor->GetActorRuntimeData().currentCombatTarget && a_actor->GetActorRuntimeData().currentCombatTarget.get() && a_actor->GetActorRuntimeData().currentCombatTarget.get().get() && a_actor->GetActorRuntimeData().currentCombatTarget.get().get()->IsDead())
+			// 	{
+			// 		a_actor->SetGraphVariableBool("bPCEF_IsUpdating", true);
+			// 		GetSingleton()->RegisterforUpdate(a_actor, std::make_tuple(nullptr, std::chrono::steady_clock::now(), 3000ms, "EvaluateAI_NoTarget_Update"));
+			// 	}
+			// }
+			// if (GetBoolVariable(a_actor, "bPCEF_IsUpdating"))
+			// {
+			// 	GetSingleton()->Process_Updates(a_actor, std::chrono::steady_clock::now());
+			// }
 		}
 	}
 
