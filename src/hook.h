@@ -216,7 +216,7 @@ namespace hooks
 		};
 		static void Cast_Spell(RE::Actor *a_actor, RE::Actor *a_target, std::string a_spell, float a_mag)
 		{
-			if (const auto caster = a_actor->GetMagicCaster(RE::MagicSystem::CastingSource::kInstant); caster)
+			if (const auto caster = a_target->GetMagicCaster(RE::MagicSystem::CastingSource::kInstant); caster)
 			{
 				caster->CastSpellImmediate(RE::TESForm::LookupByEditorID<RE::MagicItem>(a_spell), false, a_target, 1, false, a_mag, a_actor);
 			}
