@@ -214,6 +214,27 @@ namespace hooks
 
 			return result;
 		};
+		std::vector<RE::Actor *> GetCommandedActors(RE::Actor *a_actor)
+		{
+			std::vector<RE::Actor *> result;
+
+			if (a_actor->GetActorRuntimeData().currentProcess)
+			{
+				if (const auto middleHigh = a_actor->GetActorRuntimeData().currentProcess->middleHigh; middleHigh)
+				{
+					for (auto &commandedActorData : middleHigh->commandedActors)
+					{
+						const auto commandedActor = commandedActorData.commandedActor.get();
+						if (commandedActor)
+						{
+							result.push_back(commandedActor.get());
+						}
+					}
+				}
+			}
+
+			return result;
+		};
 		static void Cast_Spell(RE::Actor *a_actor, RE::Actor *a_target, std::string a_spell, float a_mag)
 		{
 			if (const auto caster = a_actor->GetMagicCaster(RE::MagicSystem::CastingSource::kInstant); caster)

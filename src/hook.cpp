@@ -494,6 +494,7 @@ namespace hooks
 
 			switch (event->newState.get()) {
 			case RE::ACTOR_COMBAT_STATE::kCombat:
+
 			    if(a_actor->IsHostileToActor(RE::PlayerCharacter::GetSingleton())){
 
 					const auto companions = OnMeleeHitHook::GetSingleton()->GetPlayerFollowers();
@@ -506,6 +507,15 @@ namespace hooks
 						}
 					}
 
+					const auto summoned_actors = OnMeleeHitHook::GetSingleton()->GetCommandedActors(RE::PlayerCharacter::GetSingleton());
+
+					for (auto &s_a : summoned_actors)
+					{
+						if (s_a && !s_a->IsInCombat())
+						{
+							OnMeleeHitHook::Cast_Spell(a_actor, s_a, "PBHT_AlertSpell", 1.0f);
+						}
+					}
 				}
 
 				break;
@@ -1190,19 +1200,31 @@ namespace hooks
 	{
 		if (a_actor->GetActorRuntimeData().currentProcess && a_actor->GetActorRuntimeData().currentProcess->InHighProcess() && a_actor->Is3DLoaded()){
 
-			if (a_actor->IsInCombat() && Actor_GetCombatState(a_actor) == RE::ACTOR_COMBAT_STATE::kCombat)
+			if (a_actor->IsInCombat())
 			{
-				if (a_actor->IsHostileToActor(RE::PlayerCharacter::GetSingleton()))
+				if (Actor_GetCombatState(a_actor) == RE::ACTOR_COMBAT_STATE::kCombat)
 				{
-
-					const auto companions = OnMeleeHitHook::GetSingleton()->GetPlayerFollowers();
-
-					for (auto &inv_c : companions)
+					if (a_actor->IsHostileToActor(RE::PlayerCharacter::GetSingleton()))
 					{
-						if (inv_c && !inv_c->IsInCombat())
-						{
+						const auto companions = GetSingleton()->GetPlayerFollowers();
 
-							OnMeleeHitHook::Cast_Spell(a_actor, inv_c, "PBHT_AlertSpell", 1.0f);
+						for (auto &inv_c : companions)
+						{
+							if (inv_c && !inv_c->IsInCombat())
+							{
+
+								Cast_Spell(a_actor, inv_c, "PBHT_AlertSpell", 1.0f);
+							}
+						}
+
+						const auto summoned_actors = GetCommandedActors(RE::PlayerCharacter::GetSingleton());
+
+						for (auto &s_a : summoned_actors)
+						{
+							if (s_a && !s_a->IsInCombat())
+							{
+								Cast_Spell(a_actor, s_a, "PBHT_AlertSpell", 1.0f);
+							}
 						}
 					}
 				}
