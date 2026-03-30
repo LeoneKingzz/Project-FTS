@@ -255,7 +255,7 @@ namespace hooks
 		};
 		bool isinValidState(RE::Actor *a_actor)
 		{
-			return a_actor->Is3DLoaded() && a_actor->GetParentCell() && a_actor->GetParentCell()->cellState == RE::TESObjectCELL::CellState::kAttached;
+			return a_actor->Is3DLoaded() && a_actor->GetParentCell() && a_actor->GetParentCell()->cellState && a_actor->GetParentCell()->cellState == RE::TESObjectCELL::CellState::kAttached;
 		};
 		bool isignoringCombat(RE::Actor *a_actor)
 		{
