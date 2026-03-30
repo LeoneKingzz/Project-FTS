@@ -495,13 +495,15 @@ namespace hooks
 			switch (event->newState.get()) {
 			case RE::ACTOR_COMBAT_STATE::kCombat:
 
-			    if(a_actor->IsHostileToActor(RE::PlayerCharacter::GetSingleton())){
-
+				if (a_actor->IsHostileToActor(RE::PlayerCharacter::GetSingleton()) && OnMeleeHitHook::GetSingleton()->isinValidState(a_actor))
+				{
 					const auto companions = OnMeleeHitHook::GetSingleton()->GetPlayerFollowers();
 
-					for (auto &inv_c: companions)
+					for (auto &inv_c : companions)
 					{
-						if(inv_c && !inv_c->IsInCombat()){
+						if (inv_c && OnMeleeHitHook::GetSingleton()->isinValidState(inv_c) && !OnMeleeHitHook::GetSingleton()->isignoringCombat(inv_c) 
+						&& !inv_c->IsOnMount() && !inv_c->IsInCombat())
+						{
 
 							OnMeleeHitHook::Cast_Spell(a_actor, inv_c, "PBHT_AlertSpell", 1.0f);
 						}
@@ -511,7 +513,8 @@ namespace hooks
 
 					for (auto &s_a : summoned_actors)
 					{
-						if (s_a && !s_a->IsInCombat())
+						if (s_a && OnMeleeHitHook::GetSingleton()->isinValidState(s_a) && !OnMeleeHitHook::GetSingleton()->isignoringCombat(s_a) 
+						&& !s_a->IsOnMount() && !s_a->IsInCombat())
 						{
 							OnMeleeHitHook::Cast_Spell(a_actor, s_a, "PBHT_AlertSpell", 1.0f);
 						}
@@ -1204,13 +1207,13 @@ namespace hooks
 			{
 				if (Actor_GetCombatState(a_actor) == RE::ACTOR_COMBAT_STATE::kCombat)
 				{
-					if (a_actor->IsHostileToActor(RE::PlayerCharacter::GetSingleton()))
+					if (a_actor->IsHostileToActor(RE::PlayerCharacter::GetSingleton()) && isinValidState(a_actor))
 					{
 						const auto companions = GetSingleton()->GetPlayerFollowers();
 
 						for (auto &inv_c : companions)
 						{
-							if (inv_c && !inv_c->IsInCombat())
+							if (inv_c && isinValidState(inv_c) && !isignoringCombat(inv_c) && !inv_c->IsOnMount() && !inv_c->IsInCombat())
 							{
 
 								Cast_Spell(a_actor, inv_c, "PBHT_AlertSpell", 1.0f);
@@ -1221,7 +1224,7 @@ namespace hooks
 
 						for (auto &s_a : summoned_actors)
 						{
-							if (s_a && !s_a->IsInCombat())
+							if (s_a && isinValidState(s_a) && !isignoringCombat(s_a) && !s_a->IsOnMount() && !s_a->IsInCombat())
 							{
 								Cast_Spell(a_actor, s_a, "PBHT_AlertSpell", 1.0f);
 							}
