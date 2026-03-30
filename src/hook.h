@@ -253,6 +253,14 @@ namespace hooks
 
 			return result;
 		};
+		bool isinValidState(RE::Actor *a_actor)
+		{
+			return a_actor->Is3DLoaded() && a_actor->GetParentCell() && a_actor->GetParentCell()->cellState == RE::TESObjectCELL::CellState::kAttached;
+		};
+		bool isignoringCombat(RE::Actor *a_actor)
+		{
+			return a_actor->GetActorRuntimeData().combatController && a_actor->GetActorRuntimeData().combatController->ignoringCombat;
+		};
 		static bool getrace_IsWerebeast(RE::Actor *a_actor)
 		{
 			bool result = false;
